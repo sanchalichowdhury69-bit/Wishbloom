@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WishBloom | Birthday Wishes</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: linear-gradient(135deg,#fff0f5,#f1eaff,#fff7e8);
+  color: #62445e;
+  text-align: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+header { padding: 35px 15px 10px; }
+
+h1 {
+  color: #bd6b9d;
+  font-size: clamp(2.3rem, 7vw, 4rem);
+  margin-bottom: 8px;
+}
+
+.subtitle { color: #97758f; }
+
+.card {
+  background: rgba(255,255,255,.85);
+  max-width: 650px;
+  margin: 25px auto;
+  padding: 30px 22px;
+  border-radius: 25px;
+  box-shadow: 0 10px 35px #bd8eb52c;
+  width: calc(100% - 30px);
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid #e8c6df;
+  border-radius: 12px;
+  font: inherit;
+  color: #62445e;
+  background: #fffafd;
+}
+
+textarea { min-height: 110px; resize: vertical; }
+
+button {
+  border: none;
+  padding: 14px 24px;
+  margin: 8px;
+  border-radius: 30px;
+  background: #d98bb8;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover { transform: translateY(-3px); background: #bd6b9d; }
+
+#photoPreview {
+  max-width: 100%;
+  max-height: 230px;
+  border-radius: 18px;
+  margin: 12px auto;
+  display: none;
+  object-fit: cover;
+}
+
+#birthdayPage { display: none; }
+
+.bigCake { font-size: 90px; animation: bounce 1.5s infinite; }
+
+@keyframes bounce {
+  50% { transform: translateY(-12px); }
+}
+
+.balloon {
+  position: fixed;
+  bottom: -100px;
+  font-size: 45px;
+  animation: float 9s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes float {
+  to { transform: translateY(-120vh) rotate(20deg); }
+}
+
+#birthdayPage, .card, header { position: relative; z-index: 1; }
+
+#birthdayPage h2 {
+  color: #c56c9f;
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+#finalMessage {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-size: 18px;
+}
+
+footer { padding: 25px; color: #a887a0; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>˚₊‧ WishBloom ‧₊˚</h1>
+  <p class="subtitle">A little magic, a lot of love, and birthday wishes! ♡</p>
+</header>
+
+<main>
+<section class="card" id="creator">
+  <h2>🎀 Create a Birthday Surprise 🎀</h2>
+  <p>Make someone's special day unforgettable!</p>
+
+  <input id="recipient" placeholder="Birthday person's name">
+
+  <input id="sender" placeholder="Your name">
+
+  <textarea id="message" placeholder="Write your beautiful birthday message..."></textarea>
+
+  <label for="theme">Choose a theme</label>
+  <select id="theme">
+    <option value="pink">Pink Dreams 🌸</option>
+    <option value="lavender">Lavender Magic 💜</option>
+    <option value="gold">Golden Celebration ✨</option>
+  </select>
+
+  <label for="photo">Add a favourite photograph (optional)</label>
+  <input type="file" id="photo" accept="image/*">
+  <img id="photoPreview" alt="Your selected photograph">
+
+  <button onclick="createWish()">Create the Surprise 🎁</button>
+</section>
+
+<section class="card" id="birthdayPage">
+  <p>˚₊‧꒰ა ☆ ໒꒱ ‧₊˚</p>
+  <div class="bigCake">🎂</div>
+  <h2 id="greeting"></h2>
+  <h3>HAPPY BIRTHDAY! 🥳</h3>
+
+  <p id="finalMessage"></p>
+  <img id="finalPhoto" alt="Birthday memory"
+       style="display:none;max-width:100%;max-height:280px;border-radius:20px;">
+
+  <h2>🎈 🎁 🌷 🎉</h2>
+  <p>May your life always bloom with happiness! ♡</p>
+  <p id="signature"></p>
+
+  <button onclick="shareWish()">Share Your Surprise 🔗</button>
+  <button onclick="location.href=location.pathname">Create Another Wish 💌</button>
+</section>
+</main>
+
+<footer>Made with ♡ and a little birthday magic.</footer>
+
+<script>
+const photoInput = document.getElementById("photo");
+let photoData = "";
+
+photoInput.addEventListener("change", function() {
+  const file = this.files[0];
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert("Please choose a photograph smaller than 2 MB.");
+    this.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    photoData = event.target.result;
+    document.getElementById("photoPreview").src = photoData;
+    document.getElementById("photoPreview").style.display = "block";
+  };
+  reader.readAsDataURL(file);
+});
+
+function balloons() {
+  const emojis = ["🎈","🎈","✨","🎉","💗"];
+  for (let i = 0; i < 18; i++) {
+    const balloon = document.createElement("div");
+    balloon.className = "balloon";
+    balloon.textContent = emojis[i % emojis.length];
+    balloon.style.left = Math.random() * 100 + "vw";
+    balloon.style.animationDelay = Math.random() * 8 + "s";
+    document.body.appendChild(balloon);
+  }
+}
+
+function createWish() {
+  const name = document.getElementById("recipient").value.trim();
+  const sender = document.getElementById("sender").value.trim();
+  const message = document.getElementById("message").value.trim();
+  const theme = document.getElementById("theme").value;
+
+  if (!name || !sender || !message) {
+    alert("Please fill in the name, your name and birthday message!");
+    return;
+  }
+
+  const params = new URLSearchParams({
+    name, sender, message, theme
+  });
+
+  if (photoData) {
+    params.set("photo", photoData);
+  }
+
+  showWish(name, sender, message, theme, photoData);
+  history.replaceState(null, "", location.pathname + "?" + params.toString());
+}
+
+function showWish(name, sender, message, theme, photo) {
+  document.getElementById("creator").style.display = "none";
+  document.getElementById("birthdayPage").style.display = "block";
+
+  const backgrounds = {
+    pink: "linear-gradient(135deg,#fff0f5,#fce0ef)",
+    lavender: "linear-gradient(135deg,#f1eaff,#e7dcff)",
+    gold: "linear-gradient(135deg,#fff7e8,#f9e7b5)"
+  };
+
+  document.body.style.background = backgrounds[theme] || backgrounds.pink;
+  document.getElementById("greeting").textContent = "Dear " + name + " 💗";
+  document.getElementById("finalMessage").textContent = message;
+  document.getElementById("signature").textContent = "With love, " + sender + " ♡";
+
+  if (photo) {
+    document.getElementById("finalPhoto").src = photo;
+    document.getElementById("finalPhoto").style.display = "block";
+  }
+
+  balloons();
+}
+
+function shareWish() {
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "A Birthday Surprise!", url: url });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url)
+      .then(() => alert("Birthday link copied! Share it with your friend."));
+  } else {
+    prompt("Copy your birthday link:", url);
+  }
+}
+
+function loadSharedWish() {
+  const params = new URLSearchParams(location.search);
+  const name = params.get("name");
+  const sender = params.get("sender");
+  const message = params.get("message");
+
+  if (name && sender && message) {
+    showWish(
+      name,
+      sender,
+      message,
+      params.get("theme") || "pink",
+      params.get("photo") || ""
+    );
+  }
+}
+
+loadSharedWish();
+</script>
+
+</body>
+</html>
